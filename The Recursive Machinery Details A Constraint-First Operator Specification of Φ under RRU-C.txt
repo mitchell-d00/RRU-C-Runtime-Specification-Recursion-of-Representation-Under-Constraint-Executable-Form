@@ -1,0 +1,567 @@
+The Recursive Machinery Details
+
+A Constraint-First Operator Specification of Φ under RRU-C
+
+Mitchell D. McPhetridge
+2026
+
+⸻
+
+Abstract
+
+This paper specifies the recursive machinery of the McPhetridge constraint-first architecture as an executable operator system. Φ is defined as a bounded candidate-generation operator. It does not authorize continuation, validate identity, or establish admissibility. Admissibility is governed by RRU-C: Recursion of Representation Under Constraint.
+
+The governing invariant is:
+
+\text{recursion is admissible only when it produces measurable eliminative work under declared constraint}
+
+To avoid bootstrap deadlock, the system distinguishes initialization from recursion. A run may begin only from a declared candidate set S_0 with operational multiplicity, frozen constraints, and at least one executable falsifier grammar. Continuation after initialization requires measurable constraint effect.
+
+The system defines entropy, constraint scoring, falsifier execution, probability update, elimination, inadmissible-mass reduction, DRE classification, plateau tolerance, ΦUP persistence, and termination.
+
+The result is a runnable infrastructure:
+
+\text{Generate} \rightarrow \text{Perturb} \rightarrow \text{Constrain} \rightarrow \text{Eliminate} \rightarrow \text{Classify} \rightarrow \text{Continue or Terminate}
+
+All retained structures remain killable.
+All recursion remains conditional.
+All continuation requires measurable work.
+
+⸻
+
+1. Introduction
+
+This document specifies the machinery underlying the constraint-first architecture at the operator level.
+
+The system determines:
+
+	•	how candidates are generated,
+	•	how constraints are applied,
+	•	what constitutes elimination,
+	•	how probability mass is updated,
+	•	and when recursion must terminate.
+
+The governing invariant is:
+
+\boxed{\text{Continuation without eliminative work is non-admissible recursion}}
+
+⸻
+
+2. Initialization vs Recursion
+
+2.1 Initialization
+
+A run begins with:
+
+\mathcal{I}_0 = (S_0, C_0, F_0, H, U, E, \tau)
+
+where:
+
+	•	S_0: candidate set
+	•	C_0: constraint set
+	•	F_0: falsifier grammar
+	•	H: entropy functional
+	•	U: probability update operator
+	•	E: elimination functional
+	•	\tau: thresholds
+
+Initialization requires:
+
+|S_0| > 1
+
+and at least one executable falsifier.
+
+If no executable falsifier can be constructed under C_0:
+
+\text{TERMINATE}
+
+⸻
+
+2.2 Recursion
+
+After initialization, continuation requires measurable constraint effect within window W.
+
+If absent:
+
+\text{TERMINATE}
+
+⸻
+
+3. Φ — Candidate Generator
+
+\Phi(R_t) = W_\Phi R_t + b + \mathcal{N}(R_t;\kappa_t)
+
+Φ generates variation only.
+
+It does not determine admissibility.
+
+⸻
+
+3.1 Constraint Pressure
+
+\kappa_t
+=
+\alpha \tilde{\Delta H}_t
++
+\beta \tilde{\rho}_f(t)
++
+\gamma \tilde{\dot{E}}_t
+
+where all terms are normalized to [0,1], and:
+
+\alpha+\beta+\gamma=1
+
+Persistent \kappa_t = 0 after initialization triggers termination.
+
+⸻
+
+4. Candidate State
+
+S_t = \{c_1,c_2,\dots,c_n\}
+
+P_t(c_i)\ge 0,\quad \sum_i P_t(c_i)=1
+
+All candidates must be explicitly represented.
+
+No candidate ledger:
+
+\text{invalid run}
+
+⸻
+
+5. Entropy
+
+H(P_t) = -\sum_i P_t(c_i)\log P_t(c_i)
+
+\hat{H}(P_t)=\frac{H(P_t)}{\log |S_t|}
+
+If |S_t|=1, entropy is defined as:
+
+\hat{H}(P_t)=0
+
+⸻
+
+6. Constraints
+
+Each constraint is a host-domain admissibility function:
+
+C_k(c_i)\in[0,1]
+
+Aggregate constraint score:
+
+C(c_i)=A(C_1(c_i),\dots,C_m(c_i))
+
+Default aggregator:
+
+C(c_i)=\prod_k C_k(c_i)
+
+Alternative aggregators are admissible only if declared at initialization.
+
+Changing A after evaluation begins is constraint retrofitting.
+
+Constraint retrofitting triggers termination.
+
+⸻
+
+7. Falsifier Grammar
+
+A falsifier is an executable predicate:
+
+f_j(c_i)\in\{0,1\}
+
+where:
+
+	•	f_j(c_i)=1: candidate survives
+	•	f_j(c_i)=0: candidate is killed or downgraded
+
+A valid falsifier must be:
+
+	1.	declared or generated from F_0,
+	2.	executable without author interpretation,
+	3.	tied to host-domain primitives,
+	4.	capable of removing, downgrading, or separating candidates.
+
+A falsifier that cannot change candidate support is ornamental.
+
+Ornamental falsifiers do not count.
+
+⸻
+
+8. Probability Update Rule
+
+After constraint and falsifier application, candidate weights update by:
+
+w_i^{post}
+=
+P_t^{pre}(c_i)\,C(c_i)\,\prod_j f_j(c_i)
+
+The post-constraint distribution is:
+
+P_t^{post}(c_i)=
+\frac{w_i^{post}}{\sum_k w_k^{post}}
+
+if:
+
+\sum_k w_k^{post}>0
+
+If:
+
+\sum_k w_k^{post}=0
+
+then all candidates are killed and the run terminates by extinction.
+
+⸻
+
+8.1 Soft Falsifiers
+
+If a host domain requires graded falsifiers, replace:
+
+f_j(c_i)\in\{0,1\}
+
+with:
+
+f_j(c_i)\in[0,1]
+
+but the grading rule must be declared at initialization.
+
+⸻
+
+9. Elimination
+
+Admissible mass:
+
+M_C(P_t)=\sum_i P_t(c_i)C(c_i)
+
+Inadmissible mass:
+
+M_{\neg C}(P_t)=\sum_i P_t(c_i)(1-C(c_i))
+
+Inadmissible-mass reduction:
+
+\Delta M_{\neg C}(t)
+=
+M_{\neg C}(P_t^{pre})-M_{\neg C}(P_t^{post})
+
+Eliminated mass:
+
+E_t
+=
+\sum_i P_t^{pre}(c_i)
+\left[
+1-C(c_i)\prod_j f_j(c_i)
+\right]
+
+Cardinality elimination:
+
+E_t^{card}
+=
+|\{c_i:P_t^{pre}(c_i)>0\}|
+-
+|\{c_i:P_t^{post}(c_i)>0\}|
+
+Structural elimination occurs when a candidate class is archived as invalid under declared constraint.
+
+Primary elimination metric must be declared before execution.
+
+⸻
+
+9.1 Relationship Between Signals
+
+The three constraint-work signals are distinct:
+
+	•	entropy contraction measures dispersion reduction;
+	•	inadmissible-mass reduction measures removal of bad support;
+	•	elimination measures candidate loss or downgrade.
+
+They may diverge.
+
+Divergence is not failure unless ΦUP fails or DRE classifies drift or misalignment.
+
+⸻
+
+10. ΦUP Persistence Condition
+
+Generative entropy expansion:
+
+\Delta H_{gen}(t)
+=
+\hat{H}(P_t^{pre})
+-
+\hat{H}(P_{t-1}^{post})
+
+Stabilization capacity:
+
+\Delta C_{stab}(t)
+=
+\lambda_H
+\big(
+\hat{H}(P_t^{pre})-\hat{H}(P_t^{post})
+\big)
++
+\lambda_M
+\Delta M_{\neg C}(t)
++
+\lambda_E E_t
+
+with:
+
+\lambda_H+\lambda_M+\lambda_E=1,\quad \lambda_i\ge 0
+
+Continuation condition:
+
+\boxed{
+\Delta H_{gen}(t)\le \Delta C_{stab}(t)+\epsilon
+}
+
+If \Delta C_{stab}(t)<0, the constraint process is misaligned.
+
+⸻
+
+11. DRE Classification
+
+Thresholds:
+
+\tau=(\eta_H,\eta_E,\eta_F,\eta_M,W,W_p,\epsilon)
+
+Productive
+
+\Delta H_t<-\eta_H
+\quad \land \quad
+(E_t>\eta_E \;\lor\; \Delta M_{\neg C}(t)>\eta_M)
+
+Exploratory
+
+F_t^{new}>\eta_F
+\quad \land \quad
+E_t\le\eta_E
+
+Exploratory recursion is provisional.
+
+It must produce eliminative work within window W.
+
+Drift
+
+F_t^{new}=0
+\quad \land \quad
+E_t\le\eta_E
+\quad \land \quad
+\Delta M_{\neg C}(t)\le\eta_M
+\quad \land \quad
+\Delta H_t\ge 0
+
+Misaligned
+
+\Delta C_{stab}(t)<0
+
+⸻
+
+12. Plateau Rule
+
+Plateau occurs when:
+
+E_t\le\eta_E
+\quad \land \quad
+\Delta M_{\neg C}(t)\le\eta_M
+\quad \land \quad
+|\Delta H_t|\le\eta_H
+
+Plateau is allowed only if:
+
+	1.	prior eliminative work occurred in the current regime,
+	2.	constraints remain fixed,
+	3.	falsifiers remain executable,
+	4.	measurable response persists,
+	5.	plateau length does not exceed W_p.
+
+If plateau exceeds W_p:
+
+\text{TERMINATE}
+
+⸻
+
+13. F²T Perturbation
+
+F²T is a bounded observability probe.
+
+R_t^{pert}=R_t^{gen}+\xi_t
+
+with:
+
+\|\xi_t\|\le\delta_t
+
+Optional sinusoidal form:
+
+\xi_t=\alpha_t\sin(\beta_t t)
+
+F²T does not validate recursion.
+
+It exposes response for measurement.
+
+⸻
+
+14. RRU-C Runtime
+
+Per iteration:
+
+	1.	Generate candidates using Φ.
+	2.	Perturb using F²T.
+	3.	Apply declared constraints.
+	4.	Apply falsifiers.
+	5.	Update probability distribution using U.
+	6.	Compute H, E, M_{\neg C}, \Delta C_{stab}.
+	7.	Evaluate ΦUP.
+	8.	Classify using DRE.
+	9.	Continue, plateau, or terminate.
+
+⸻
+
+15. Straight-Line Boundary
+
+Terminate if:
+
+|S_0|=1
+
+or if host-domain closure is available at declared resolution.
+
+Host-domain closure means the domain's native procedure resolves the problem without recursive candidate generation.
+
+If closure exists and recursion continues:
+
+\text{replacement drift}
+
+⸻
+
+16. Identity
+
+\[
+\Phi \Rightarrow I,\quad I \not\Rightarrow \Phi
+\]
+
+Identity does not justify continuation.
+
+Coherence does not authorize recursion.
+
+Only measurable constraint work does.
+
+⸻
+
+17. Failure Modes
+
+Bootstrap Deadlock
+
+No executable falsifier can be constructed.
+
+\text{TERMINATE}
+
+Extinction
+
+All candidates are eliminated.
+
+\sum_i w_i^{post}=0
+
+\text{TERMINATE}
+
+Non-Measurable Elimination
+
+No measurable E_t, \Delta M_{\neg C}, or entropy trace.
+
+\text{TERMINATE}
+
+Drift
+
+No falsifiers, no elimination, no inadmissible-mass reduction.
+
+\text{TERMINATE}
+
+Misalignment
+
+\Delta C_{stab}(t)<0
+
+\text{TERMINATE}
+
+Plateau Exhaustion
+
+Plateau persists beyond W_p.
+
+\text{TERMINATE}
+
+⸻
+
+18. Execution Ledger
+
+Each iteration must output:
+
+L_t =
+(
+S_t,
+P_t^{pre},
+P_t^{post},
+C_t,
+F_t,
+H_t^{pre},
+H_t^{post},
+E_t,
+\Delta M_{\neg C},
+\Delta C_{stab},
+DRE_t,
+T_t
+)
+
+where T_t is termination status.
+
+No reproducible ledger:
+
+\text{invalid recursion}
+
+⸻
+
+19. Unified Update
+
+R_{t+1}
+=
+\mathcal{A}_{RRU-C}
+\left[
+U
+\left(
+C
+\left(
+P
+\left(
+\Phi(R_t)
+\right)
+\right)
+\right)
+\right]
+
+where:
+
+	•	\Phi: generates
+	•	P: perturbs
+	•	C: constrains
+	•	U: updates probability support
+	•	\mathcal{A}_{RRU-C}: admits, plateaus, or terminates
+
+⸻
+
+20. Final Constraint Statement
+
+This system operates only when its quantities are measurable.
+
+Φ generates.
+RRU-C enforces.
+ΦUP binds continuation.
+DRE classifies.
+F²T exposes response.
+The Straight-Line Boundary prevents non-admissible recursion.
+
+The system terminates when constraint work no longer compensates generative expansion.
+
+\boxed{
+\text{generation without compensating constraint is not admissible recursion}
+}
+
+Functional continuation after constraint failure is not reasoning.
+
+It is drift.
+
+And it must terminate.

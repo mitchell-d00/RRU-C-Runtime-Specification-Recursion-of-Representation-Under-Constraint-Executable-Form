@@ -1,0 +1,340 @@
+Executable Supplement for The The Recursive Machinery
+Instantiation, Ledger Realization, and Operational Closure of RRU-C
+
+Mitchell D. McPhetridge
+2026
+
+⸻
+
+Abstract
+
+This document completes the operator specification of the constraint-first architecture by providing executable instantiation requirements, candidate typing, equivalence structure, parameterization rules, and a fully specified ledger realization protocol. It formalizes how the abstract machinery binds to host domains, how parameters are declared, how candidates are compared and merged, and how runs are reproducibly executed.
+
+This supplement defines:
+
+	•	admissible candidate types and representations,
+	•	equivalence and duplication resolution,
+	•	parameter declaration and normalization,
+	•	falsifier construction rules,
+	•	minimal executable ledger,
+	•	termination trace completeness,
+	•	and host-domain binding requirements.
+
+The result is a closed executable system:
+
+\text{Specification} \rightarrow \text{Instantiation} \rightarrow \text{Execution} \rightarrow \text{Ledger} \rightarrow \text{Verification}
+
+⸻
+
+1. Candidate Type and Representation
+
+A candidate c_i is any explicitly represented object satisfying:
+
+	1.	assignable probability mass,
+	2.	evaluable under constraints,
+	3.	testable by falsifiers,
+	4.	retainable, reducible, or eliminable,
+	5.	serializable for ledger recording.
+
+Permitted candidate classes include:
+
+	•	symbolic expressions,
+	•	parameter vectors,
+	•	executable programs,
+	•	hypotheses,
+	•	model structures,
+	•	policies,
+	•	mappings,
+	•	discrete or continuous state objects.
+
+Each candidate must be defined at a declared resolution:
+
+\mathcal{R}_{host}
+
+A candidate not representable at \mathcal{R}_{host}:
+
+\text{invalid}
+
+⸻
+
+2. Candidate Equivalence
+
+An equivalence relation must be declared:
+
+c_i \sim c_j
+
+such that:
+
+c_i \sim c_j \Rightarrow \text{indistinguishable under } C \text{ and } F
+
+If:
+
+c_i \sim c_j
+
+then one of the following must occur:
+
+	•	merge probability mass:
+    P(c_i) \leftarrow P(c_i) + P(c_j)
+	•	or remove duplicate support.
+
+Failure to enforce equivalence:
+
+\text{invalid run}
+
+⸻
+
+3. Parameter Declaration
+
+All parameters must be declared prior to execution:
+
+3.1 Constraint Weights
+
+\alpha, \beta, \gamma \ge 0,\quad \alpha+\beta+\gamma=1
+
+3.2 Stabilization Weights
+
+\lambda_H, \lambda_M, \lambda_E \ge 0,\quad \lambda_H+\lambda_M+\lambda_E=1
+
+3.3 Threshold Vector
+
+\tau=(\eta_H,\eta_E,\eta_F,\eta_M,W,W_p,\epsilon)
+
+3.4 Perturbation Bounds
+
+\delta_t \in [0,\delta_{max}]
+
+No parameter may change during execution.
+
+Parameter mutation:
+
+\text{TERMINATE}
+
+⸻
+
+4. Falsifier Construction
+
+A falsifier grammar F_0 defines the generation space of predicates:
+
+f_j : c_i \rightarrow [0,1]
+
+Each falsifier must be:
+
+	•	syntactically constructible from F_0,
+	•	evaluable without interpretation,
+	•	bounded in runtime,
+	•	tied to host-domain primitives.
+
+A falsifier is executable if:
+
+\exists \, c_i \text{ such that } f_j(c_i) < 1
+
+Otherwise:
+
+\text{ornamental}
+
+⸻
+
+5. Minimal Executable Ledger
+
+A valid run produces a sequence:
+
+\{L_0, L_1, \dots, L_T\}
+
+Each entry:
+
+L_t =
+(
+S_t,
+P_t^{pre},
+P_t^{post},
+C_t,
+F_t,
+H_t^{pre},
+H_t^{post},
+E_t,
+\Delta M_{\neg C},
+\Delta C_{stab},
+DRE_t,
+T_t
+)
+
+5.1 Ledger Validity Conditions
+
+A ledger is valid if:
+
+	1.	normalization holds:
+    \sum_i P_t^{post}(c_i)=1
+	1.	entropy is computable at all t,
+	2.	elimination metrics are defined,
+	3.	termination status is explicit.
+
+Missing fields:
+
+\text{invalid recursion}
+
+⸻
+
+6. Execution Trace Requirements
+
+A run must satisfy:
+
+6.1 Monotonic Admissibility
+
+If continuation occurs:
+
+\exists t \text{ such that } E_t > 0 \quad \lor \quad \Delta M_{\neg C}(t) > 0
+
+within window W.
+
+Otherwise:
+
+\text{TERMINATE}
+
+⸻
+
+6.2 Non-Negative Stabilization
+
+\Delta C_{stab}(t) \ge 0
+
+Violation:
+
+\text{misalignment} \Rightarrow \text{TERMINATE}
+
+⸻
+
+6.3 Entropy Boundedness
+
+0 \le \hat{H}(P_t) \le 1
+
+Violation:
+
+\text{invalid state}
+
+⸻
+
+7. Host-Domain Binding
+
+A host domain must provide:
+
+	1.	representation space \mathcal{R}_{host},
+	2.	constraint functions C_k,
+	3.	falsifier primitives,
+	4.	evaluation procedures,
+	5.	termination observability.
+
+If any component is undefined:
+
+\text{execution not admissible}
+
+⸻
+
+8. Termination Completeness
+
+A run terminates when any of the following holds:
+
+	•	extinction,
+	•	drift,
+	•	misalignment,
+	•	plateau exhaustion,
+	•	parameter violation,
+	•	equivalence violation,
+	•	non-measurable elimination,
+	•	closure condition.
+
+Termination must be recorded:
+
+T_t = 1
+
+Final state must satisfy:
+
+\forall t' > t,\quad \text{no further updates}
+
+⸻
+
+9. Verification Procedure
+
+Given a ledger \{L_t\}, verification proceeds:
+
+	1.	check normalization,
+	2.	recompute entropy,
+	3.	recompute elimination,
+	4.	verify ΦUP condition,
+	5.	validate DRE classification,
+	6.	confirm termination condition.
+
+If all pass:
+
+\text{run is valid}
+
+Otherwise:
+
+\text{invalid recursion}
+
+⸻
+
+10. Minimal Executable Example
+
+Let:
+
+S_0 = \{c_1,c_2,c_3\},\quad P_0 = (0.4,0.4,0.2)
+
+Constraints:
+
+C = (1.0, 0.5, 0)
+
+Falsifier:
+
+f = (1,1,0)
+
+Weights:
+
+w^{post} = (0.4, 0.2, 0)
+
+Normalize:
+
+P^{post} = (0.667, 0.333, 0)
+
+Candidate c_3 eliminated.
+
+Entropy decreases.
+
+E_t > 0
+
+Admissible continuation holds.
+
+⸻
+
+11. Operational Closure
+
+A system is operationally closed when:
+
+	1.	all quantities are measurable,
+	2.	all operators are executable,
+	3.	all parameters are fixed,
+	4.	all termination conditions are reachable.
+
+If closure holds:
+
+\text{system is executable}
+
+⸻
+
+12. Final Statement
+
+This supplement binds abstract recursion to executable structure.
+
+Φ produces variation.
+Constraints impose structure.
+Falsifiers enforce elimination.
+RRU-C governs admissibility.
+ΦUP binds continuation.
+DRE classifies behavior.
+The ledger records truth.
+
+A run exists only if it can be executed.
+Execution exists only if it can be measured.
+Measurement exists only if elimination occurs.
+
+\boxed{
+\text{recursion without measurable elimination is not admissible}
+}
